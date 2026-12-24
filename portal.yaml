@@ -1,0 +1,8 @@
+version: 1
+items:
+  - path: applications/media/bcc-media
+    title: BCC Media
+    summary: Video app and backend
+    owner: to-be-confirmed   # your team, as in org-bcc-it-<team>; the portal refuses this placeholder
+    visibility: public
+    docs: docs
