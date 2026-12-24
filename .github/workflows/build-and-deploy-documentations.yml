@@ -6,6 +6,13 @@ on:
     branches: ["master", "main"]
     paths:
       - docs/**
+      - portal.yaml
+      - .github/workflows/build-and-deploy-documentations.yml
+  pull_request:
+    paths:
+      - docs/**
+      - portal.yaml
+      - .github/workflows/build-and-deploy-documentations.yml
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -17,17 +24,25 @@ permissions:
 
 # Allow one concurrent deployment
 concurrency:
-  group: "pages"
+  group: "pages-${{ github.ref }}"
   cancel-in-progress: true
 
 jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bcc-code/bcc-developer-docs-deploy/publish@92de376e4ddfb7b8c4cdac7ef79fb55d5234caed # v2
+        with:
+          check-only: true
+
   build:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: Build documentation site and uploads it to Azure storage
-        uses: bcc-code/bcc-developer-docs-deploy@v1
-        with:
-          title: BrunstadTV App
-          description: BrunstadTV app documentation
-          authentication: "portal"
-          pat: ${{ secrets.DEVELOPER_DOCS_DEPLOY_PAT }}
+      - uses: actions/checkout@v4
+      - name: Publish documentation
+        uses: bcc-code/bcc-developer-docs-deploy/publish@92de376e4ddfb7b8c4cdac7ef79fb55d5234caed # v2
